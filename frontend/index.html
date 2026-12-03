@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Weather App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #6dd5ed);
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 16px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    h1 { color: white; }
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      margin: 4px;
+    }
+    button { background: #ffb703; cursor: pointer; }
+    #result {
+      background: white;
+      max-width: 400px;
+      margin: 24px auto;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    #result:empty { display: none; }
+  </style>
+</head>
+<body>
+  <h1>AI Weather App</h1>
+  <input id="city" placeholder="Enter a city">
+  <button id="btn">Get advice</button>
+  <div id="result"></div>
+
+<script>
+    const result = document.getElementById("result");
+    document.getElementById("btn").onclick = async () => {
+      const city = document.getElementById("city").value;
+      result.innerText = "Loading...";
+      const res = await fetch("http://127.0.0.1:8000/advice?city=" + encodeURIComponent(city));
+      const data = await res.json();
+      if (!res.ok) {
+        result.innerText = data.detail;
+        return;
+      }
+      const a = data.advice;
+      result.innerText = data.weather.city + ": " + data.weather.temperature_c + "°C\n\n" +
+        a.summary + "\n\n" + a.clothing + "\n\n" +
+        (a.umbrella_needed ? "Take an umbrella ☔" : "No umbrella needed");
+    };
+  </script>
+
+</body>
+</html>
