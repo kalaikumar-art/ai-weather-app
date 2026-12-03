@@ -27,3 +27,11 @@ def test_ai_failure(monkeypatch):
 
     res = client.get("/advice?city=Erode")
     assert res.status_code == 503
+
+import limiter
+
+def test_rate_limit_blocks_sixth_request():
+    limiter.request_times.clear()
+    results = [limiter.allow_request() for i in range(6)]
+    assert results == [True, True, True, True, True, False]
+    limiter.request_times.clear()

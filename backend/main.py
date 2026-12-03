@@ -1,6 +1,7 @@
 import os
 import httpx
 import sqlite3
+from limiter import allow_request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -63,6 +64,9 @@ async def get_weather(city: str):
 
 @app.get("/advice")
 async def get_advice(city: str):
+
+    if not allow_request():
+        raise HTTPException(status_code=429, detail="Too many requests. Try again in a minute.")
     data = await fetch_weather(city)
     prompt = (
         "You are a weather assistant. Use ONLY the data below. "
