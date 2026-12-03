@@ -45,7 +45,7 @@
     document.getElementById("btn").onclick = async () => {
       const city = document.getElementById("city").value;
       result.innerText = "Loading...";
-      const res = await fetch("http://127.0.0.1:8000/advice?city=" + encodeURIComponent(city));
+      const res = await fetch("https://ai-weather-app-eqt6.onrender.com/advice?city=" + encodeURIComponent(city));
       const data = await res.json();
       if (!res.ok) {
         result.innerText = data.detail;
