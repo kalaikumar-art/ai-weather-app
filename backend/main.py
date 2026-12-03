@@ -32,36 +32,31 @@ def home():
 
 async def fetch_weather(city: str):
     async with httpx.AsyncClient() as client:
-        geo = await client.get(GEOCODE_URL, params={"name": city, "count": 1})
-        geo_data = geo.json()
-
-        if "results" not in geo_data:
-            raise HTTPException(status_code=404, detail="City not found")
-
-        place = geo_data["results"][0]
-
         weather = await client.get(
-            FORECAST_URL,
-            params={
-                "latitude": place["latitude"],
-                "longitude": place["longitude"],
-                "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation",
-            },
+            "https://api.weatherapi.com/v1/current.json",
+            params={"key": os.getenv("WEATHER_API_KEY"), "q": city},
         )
-        if weather.status_code != 200:
-           print("Open-Meteo error:", weather.status_code, weather.text, flush=True)
-           raise HTTPException(status_code=503, detail="Weather service unavailable. Try again later.")
 
-        current = weather.json()["current"]
+    if weather.status_code == 400 and weather.json()["error"]["code"] == 1006:
+        raise HTTPException(status_code=404, detail="City not found")
+
+    if weather.status_code != 200:
+        print("Weather API error:", weather.status_code, weather.text, flush=True)
+        raise HTTPException(status_code=503, detail="Weather service unavailable. Try again later.")
+
+    data = weather.json()
+    place = data["location"]
+    current = data["current"]
 
     return {
         "city": place["name"],
-        "country": place.get("country"),
-        "temperature_c": current["temperature_2m"],
-        "humidity_percent": current["relative_humidity_2m"],
-        "wind_speed_kmh": current["wind_speed_10m"],
-        "precipitation_mm": current["precipitation"],
+        "country": place["country"],
+        "temperature_c": current["temp_c"],
+        "humidity_percent": current["humidity"],
+        "wind_speed_kmh": current["wind_kph"],
+        "precipitation_mm": current["precip_mm"],
     }
+
 @app.get("/weather")
 async def get_weather(city: str):
     return await fetch_weather(city)
