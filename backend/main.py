@@ -48,6 +48,10 @@ async def fetch_weather(city: str):
                 "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation",
             },
         )
+        if weather.status_code != 200:
+           print("Open-Meteo error:", weather.status_code, weather.text, flush=True)
+           raise HTTPException(status_code=503, detail="Weather service unavailable. Try again later.")
+
         current = weather.json()["current"]
 
     return {
