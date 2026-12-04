@@ -1,38 +1,84 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <title>AI Weather App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-body { min-height: 100vh;
-  background: linear-gradient(-45deg, #0f4c81, #29b6d8, #6a5acd);
-  background-size: 300% 300%;
-  animation: sky 10s ease infinite; }
-@keyframes sky {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; } }
-h1 { animation: drop 1s ease; }
-@keyframes drop {
-  from { opacity: 0; transform: translateY(-30px); } }
-button { transition: 0.3s; }
-button:hover { transform: scale(1.08);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+<meta charset="UTF-8">
+<title>AI Weather App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin:0; min-height:100vh; padding:40px 16px; box-sizing:border-box;
+  font-family:Arial,sans-serif; text-align:center; color:white; overflow-x:hidden;
+  background:linear-gradient(-45deg,#0b1020,#1b2a4a,#2d1b4e);
+  background-size:300% 300%; animation:sky 10s ease infinite; }
+@keyframes sky { 0%,100% {background-position:0% 50%} 50% {background-position:100% 50%} }
+#fx { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.cloud { position:absolute; width:200px; height:60px; border-radius:60px;
+  background:#8fa3c7; opacity:.25; animation:drift 30s linear infinite; }
+.cloud::before { content:""; position:absolute; width:100px; height:100px;
+  border-radius:50%; background:inherit; left:45px; top:-45px; }
+@keyframes drift { from {left:-250px} to {left:100%} }
+.drop { position:absolute; top:-20px; width:2px; height:18px; background:#9fd3ff;
+  opacity:.6; animation:fall 1s linear infinite; }
+@keyframes fall { to {transform:translateY(110vh)} }
+input,button { padding:12px; font-size:16px; border:none; border-radius:8px; margin:4px; }
+button { background:#ffb703; cursor:pointer; transition:.3s; }
+button:hover { transform:scale(1.08); }
+#result { background:white; color:#111; max-width:400px; margin:24px auto; padding:20px;
+  border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,.4); white-space:pre-line; }
+#result:empty { display:none; }
 </style>
 </head>
 <body>
- <div style="text-align:center; margin-top:20px">
-  <p>Quick search:</p>
-  <button type="button" onclick="pick('Chennai')">Chennai</button>
-  <button type="button" onclick="pick('Perambalur')">Perambalur</button>
-  <p><a href="https://github.com/kalaikumar-art/ai-weather-app">View code on GitHub</a></p>
+<div id="fx">
+  <div class="cloud" style="top:12%"></div>
+  <div class="cloud" style="top:45%; animation-delay:-12s"></div>
+  <div class="cloud" style="top:75%; animation-delay:-22s"></div>
+  <div id="rain"></div>
 </div>
-<script>
-function pick(city) {
-  document.querySelector('input').value = city;
-  document.querySelector('button').click();
-}
-</script>
 
+<h1>AI Weather App</h1>
+<input id="city" placeholder="Enter a city">
+<button id="btn">Get advice</button>
+<div id="result"></div>
+<p>Quick search:
+  <button onclick="pick('Chennai')">Chennai</button>
+  <button onclick="pick('Perambalur')">Perambalur</button>
+</p>
+
+<script>
+const result = document.getElementById("result");
+const input = document.getElementById("city");
+const rain = document.getElementById("rain");
+
+function setRain(on) {
+  rain.innerHTML = "";
+  if (!on) return;
+  for (let i = 0; i < 80; i++) {
+    const d = document.createElement("div");
+    d.className = "drop";
+    d.style.left = Math.random() * 100 + "%";
+    d.style.animationDelay = Math.random() + "s";
+    rain.appendChild(d);
+  }
+}
+
+async function search() {
+  result.innerText = "Loading... first request may take about a minute.";
+  try {
+    const res = await fetch("https://ai-weather-app-eqt6.onrender.com/advice?city=" + encodeURIComponent(input.value));
+    const data = await res.json();
+    if (!res.ok) { result.innerText = data.detail; return; }
+    const a = data.advice;
+    result.innerText = data.weather.city + ": " + data.weather.temperature_c + "°C\n\n" +
+      a.summary + "\n\n" + a.clothing + "\n\n" +
+      (a.umbrella_needed ? "Take an umbrella ☔" : "No umbrella needed");
+    setRain(data.weather.precipitation_mm > 0);
+  } catch (e) {
+    result.innerText = "Could not reach the server. Try again.";
+  }
+}
+
+function pick(city) { input.value = city; search(); }
+document.getElementById("btn").onclick = search;
+</script>
 </body>
 </html>
