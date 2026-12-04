@@ -14,7 +14,7 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL")
 
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
+app.add_middleware(CORSMiddleware, allow_origins=["https://ai-weather-app-frontend.vercel.app"], allow_methods=["GET"])
 class Advice(BaseModel):
     summary: str
     clothing: str
