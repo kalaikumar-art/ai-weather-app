@@ -2,7 +2,6 @@
 (Free hosting : The first request after idle time can take about a minute.)
 
 **Live demo:** https://ai-weather-app-frontend.vercel.app
-(First request may be slow.)
 
 ## Architecture
 ```mermaid
